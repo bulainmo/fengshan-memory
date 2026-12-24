@@ -5,12 +5,12 @@ function step(i){
   stepEnd?.();stepEnd=null;["Lboil","Lsalt"].forEach(k=>Sound.loop(k,0,.15));st=i;far=Math.max(far,i);work.dataset.s=i;
   const nav=el("ol","steps");NAMES.forEach((n,k)=>{const li=el("li",k===i?"on":k<=far?"ok":""),b=btn(n,()=>step(k),"");b.disabled=k>far;b.setAttribute("aria-label","第 "+(k+1)+" 步："+n);if(k===i)b.setAttribute("aria-current","step");li.append(b);nav.append(li)});$("#mid").replaceChildren(nav);
   const p=el("div","play"),s=el("div","say"),t=el("div","talks"),f=el("div","flow");t.setAttribute("aria-live","polite");
-  if(i)f.append(btn("上一步",()=>step(i-1),"flat prev"));const nx=btn(i<6?"下一步":"再做一桶",()=>step(i<6?i+1:0),"btn nx"),sk=btn("先跳過",()=>step(i+1),"flat");nx.hidden=i>=far;sk.hidden=i>5||!nx.hidden;f.append(nx,sk);
+  if(i)f.append(btn("上一步",()=>step(i-1),"flat prev"));const nx=btn(i<6?"下一步":"再做一桶",()=>step(i<6?i+1:0),"btn nx");nx.hidden=i>=far;f.append(nx);
   work.replaceChildren(p,s);work.scrollTop=0;
-  const ctx={p,s,tell(...a){t.replaceChildren(...a.map(x=>typeof x==="string"?el("p","",x):x))},ok(){if(nx.hidden){nx.hidden=false;sk.hidden=true;nx.classList.add("fresh");if(small.matches){const go=()=>{if(nx.isConnected)nx.scrollIntoView({block:"nearest",behavior:"smooth"})};Sound.down()?addEventListener("pointerup",()=>setTimeout(go,300),{once:true}):setTimeout(go,300)}}},head(h,d){s.append(el("h2","",h),el("p","",d),t,f);return t},tools(...b){const d=el("div","tools");d.append(...b);s.insertBefore(d,t);return d}};
+  const ctx={p,s,tell(...a){s.classList.toggle("said",a.length>0);if(!a.length)s.classList.remove("done");t.scrollTop=0;t.replaceChildren(...a.map(x=>typeof x==="string"?el("p","",x):x))},ok(){if(nx.hidden){nx.hidden=false;nx.classList.add("fresh");s.classList.add("done")}},head(h,d){s.append(el("h2","",h),el("p","lead",d),t,f);return t},tools(...b){const d=el("div","tools");d.append(...b);s.insertBefore(d,t);return d}};
   STEPS[i](ctx);
 }
-const Q=x=>el("p","talk","「"+x+"」"),N1=x=>el("p","note",x);
+const Q=x=>el("p","talk","「"+x+"」"),N1=x=>{if(!small.matches)return el("p","note",x);const d=el("details","note");d.append(el("summary","","說明"),el("p","",x));return d};
 /* 可以拿起來放的東西 */
 function thing(e,box,{pick,drop}={}){
   e.classList.add("thing");let ox=0,oy=0,x=0,y=0;const pos=()=>{e.style.translate=`${x}px ${y}px`};
@@ -29,12 +29,12 @@ const STEPS=[
   function finish(){state="done";const t=btn("裝筍、壓石頭試試",()=>{t.disabled=true;press()},"btn line");
     c.tell("編好了，抓著它轉轉看。",N%2?N+" 根是單數。篾條繞一圈回來，自己就換到另一邊，一路編上去，沒有接不上的地方。":N+" 根是雙數。每一圈繞回起點，都會跟上一圈撞在同一邊，只好連過兩根，硬換過來。放著看，好像也沒怎樣。",t)}
   function press(){
-    state="press";if(small.matches)work.scrollTo({top:0,behavior:"smooth"});const t0=performance.now();let k=0;Sound.play("back",.9);
+    state="press";const t0=performance.now();let k=0;Sound.play("back",.9);
     (function f(t){const s=(t-t0)/1000;fill=1-(1-clamp(s/2.2,0,1))**2;if(s>1.1+k*.35&&k<4){k++;Sound.play("stone",.8)}
       if(s>2.5&&k<9){k=9;Sound.play("creak",N%2?.7:1.5);if(N%2===0)Sound.play("weave",1.2,.8,.3)}const l=clamp((s-2.5)/(N%2?.5:1.5),0,1);load=1-(1-l)**3;paint();
       if(l<1){raf=requestAnimationFrame(f);return}raf=0;state="done";
       const by="單雙數的差別，是本站查資料，再用簡化的受力模擬推的，不是官宗德的說法。這裡假設篾條用完接下一條，一路繞著往上編。";
-      if(N%2){c.tell("撐住了。",Q("古早就傳來，我哪知。"),N1("問他為什麼一定要單數，官宗德這樣回答。"+by));setTimeout(()=>c.ok(),small.matches?1600:0)}
+      if(N%2){c.tell("撐住了。",Q("古早就傳來，我哪知。"),N1("問他為什麼一定要單數，官宗德這樣回答。"+by));c.ok()}
       else c.tell("接頭那裡，撐開了。","其他地方都編得好好的。只有橘色這兩根，中間沒有篾條穿過，夾得比較鬆，筍和石頭往外擠，就從這裡張開。","官宗德說，二十三、二十五都可以，就是不能二十二。",btn("拆掉，重編",()=>reset(N),"btn line"),N1(by+"撐開的樣子畫得比較明顯。"))})(t0);
   }
   function add(d){const T=K.total,b=prog;prog=clamp(prog+d,0,T);if(Math.floor(prog/7)!==beat){beat=Math.floor(prog/7);if(prog>b)Sound.play("weave",.9)}
@@ -166,7 +166,7 @@ const STEPS=[
   /* 菜價每天不一樣，但一定比你想賣的低 */
   const DAY=[.5,.72,.38,.85,.45,.6,.3,.78,.55,.4],past=[];
   function veg(){const v=+r.value,h=Math.min(v-10,Math.max(30,Math.round(v*DAY[day%10]/10)*10));day++;past.push(h);Sound.play("money");const x=el("p","bid");x.append(el("s","",v+" 元"),el("b","",h+" 元"));go.textContent="明天再賣賣看";const z=past.slice(-6,-1);
-    c.tell("菜販說，今天是這個價。",x,...(z.length?[N1("前幾天賣到："+z.join("、")+" 元")]:[]),...(day===4?["你想賣多少，都不算數。"]:[]),"種菜的人，不能說自己今天要賣多少。官宗德說，今天一箱四百，明天可能就變兩百。",btn("改賣醃筍",()=>{what="p";m.src="img/k-bag.webp";lead.textContent="再賣醃筍。你編的籃子、你醃的筍，一斤要賣多少？";set(10,300,40,5);go.textContent="就賣這個價";c.tell()},"btn line"))}
+    c.tell("菜販說，今天是這個價。",x,...(z.length?[el("p","note","前幾天賣到："+z.join("、")+" 元")]:[]),...(day===4?["你想賣多少，都不算數。"]:[]),"種菜的人，不能說自己今天要賣多少。官宗德說，今天一箱四百，明天可能就變兩百。",btn("改賣醃筍",()=>{what="p";m.src="img/k-bag.webp";lead.textContent="再賣醃筍。你編的籃子、你醃的筍，一斤要賣多少？";set(10,300,40,5);go.textContent="就賣這個價";c.tell()},"btn line"))}
   function pickle(){Sound.play("coin");Sound.play("money",.7,1,.15);go.textContent="換個價錢";c.tell("好，"+r.value+" 元。沒有人改你的價錢。",Q("我加工過，價錢是我在講的。"),"官宗德自己賣一斤四十元。他說，哪有貴。","問他以後誰來接，他說，應該是沒有了。",btn("打開記憶盒",()=>location.hash="box","btn line"),btn("放回去",()=>location.hash="desk","btn line"));earn("bamboo");c.ok()}
 }];
 function vat(p,k){const v=el("div","vat "+(k||""));v.append(pic("k-vat1"));p.append(v);return v}
