@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>豐山有憶｜山莊以外的家族記憶</title>
+<meta name="claude:search" content="豐山有憶：互動式家族記憶網站。屋簷下放著相簿、扁擔和竹籃，可以翻老照片猜年份、走一趟出山的路、動手做一桶醃筍，並把記憶收進盒子。手繪色鉛筆場景。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d2a22">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+
+<main id="desk" class="view on">
+  <div class="scenery" id="scenery">
+    <picture><source media="(max-aspect-ratio:1/1)" srcset="img/home-m.jpg"><img class="base" src="img/home.jpg" alt="山村老屋的屋簷下，木桌上攤開一本舊相簿，旁邊有扁擔和一個壓著石頭的大竹籃，屋外是雲霧裡的山"></picture>
+    <picture aria-hidden="true"><source media="(max-aspect-ratio:1/1)" srcset="img/home-m.jpg"><img class="lit" src="img/home.jpg" alt=""></picture>
+    <i class="mist" aria-hidden="true"></i>
+    <a class="spot" data-k="album" href="#album"><i></i><span>相簿<small>官輝紅</small></span></a>
+    <a class="spot" data-k="walk" href="#walk"><i></i><span>扁擔<small>許銘顯</small></span></a>
+    <a class="spot" data-k="bamboo" href="#bamboo"><i></i><span>竹籃<small>官宗德</small></span></a>
+  </div>
+  <header><h1>豐山有憶</h1><p>山莊以外的家族記憶</p><p class="how">拿起一樣東西看看。</p></header>
+</main>
+
+<section id="album" class="view">
+  <div class="stage" id="stage"><div class="book" id="book"></div>
+    <button type="button" class="curl l" id="bk" aria-label="往前翻一頁"></button><button type="button" class="curl r" id="fw" aria-label="往後翻一頁"></button></div>
+  <p class="foot" id="pn"></p>
+</section>
+
+<section id="walk" class="view">
+  <div class="scene" id="scene"><img id="s0" alt=""><img id="s1" alt=""></div>
+  <div class="dim"></div>
+  <div class="wtext" id="wtext" aria-live="polite"></div>
+  <div class="clock" id="clock" hidden><p id="ck"></p><div><i id="cb"></i></div></div>
+  <button type="button" class="hold" id="hold">按住往前走</button>
+  <div class="wnav" id="wnav" hidden><button type="button" id="wmenu">換一段</button><button type="button" id="wskip">跳到下一段</button></div>
+  <div class="panel" id="panel"></div>
+  <p class="credit" id="wcredit">場景為 AI 繪製的示意插畫</p>
+</section>
+
+<section id="bamboo" class="view"><div class="work" id="work"></div></section>
+
+<section id="box" class="view">
+  <div class="boxin"><h2 id="bh"></h2><p id="bp"></p><div class="cells" id="cells"></div></div>
+</section>
+
+<!-- 共用的上方小工具 -->
+<div class="ui" id="ui">
+  <a class="back" href="#desk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span>放回去</span></a>
+  <div class="mid" id="mid"></div>
+  <a class="all" href="archive.html">三個家</a>
+  <button type="button" id="snd" aria-pressed="true" aria-label="聲音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+  <a class="boxlink" id="boxlink" href="#box" aria-label="記憶盒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 9.500h17v10h-17zM3.500 9.500 6 5h12l2.500 4.500M10 13h4"/></svg><span class="pips" id="pips"></span></a>
+</div>
+
+<div class="lift" id="lift" role="dialog" aria-modal="true" aria-label="拿起來的照片" hidden>
+  <div class="veil"></div>
+  <div class="print" id="print"><div class="turner" id="turner"><div class="pf"><img id="di" alt="" draggable="false"></div><div class="pb" id="pb"></div></div></div>
+  <aside class="notes" id="notes"></aside>
+  <p class="tip" id="tip">點一下翻面，也可以拖著轉</p>
+  <button type="button" class="put" id="px">放回相簿</button>
+</div>
+
+<dialog id="memo"><form method="dialog" id="mf">
+  <h2 id="mt0">寫下一段記憶</h2><p id="mi"></p>
+  <label for="mt">你記得的事</label><textarea id="mt" rows="5"></textarea>
+  <label for="mn">怎麼稱呼你（可以不寫）</label><input id="mn" type="text" autocomplete="off">
+  <p class="hint">寫好的卡片只會留在你現在用的這台裝置上。想交給我們，請在記憶盒裡按「分享」。</p>
+  <p class="err" id="me" aria-live="polite"></p>
+  <div class="row"><button type="submit" class="btn">放進記憶盒</button><button type="button" class="btn line" id="mx">先不寫</button></div>
+</form></dialog>
+<div id="toast" role="status" popover="manual"></div>
+
+<script src="content.js"></script>
+<script src="play.js"></script>
+<script src="sounds.js"></script>
+<script src="basket.js"></script>
+<script src="main.js"></script>
+<script src="album.js"></script>
+<script src="walk.js"></script>
+<script src="bamboo.js"></script>
+<script>count();route();</script>
+</body>
+</html>
