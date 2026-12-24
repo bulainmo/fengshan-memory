@@ -33,6 +33,7 @@ const STEPS=[
     (function f(t){const s=(t-t0)/1000;fill=1-(1-clamp(s/2.2,0,1))**2;if(s>1.1+k*.35&&k<4){k++;Sound.play("stone",.8)}
       if(s>2.5&&k<9){k=9;Sound.play("creak",N%2?.7:1.5);if(N%2===0)Sound.play("weave",1.2,.8,.3)}const l=clamp((s-2.5)/(N%2?.5:1.5),0,1);load=1-(1-l)**3;paint();
       if(l<1){raf=requestAnimationFrame(f);return}raf=0;state="done";
+      c.s.classList.add("done");                            /* 有結果了，手機上收起「幫我編完」 */
       const by="單雙數的差別，是本站查資料，再用簡化的受力模擬推的，不是官宗德的說法。這裡假設篾條用完接下一條，一路繞著往上編。";
       if(N%2){c.tell("撐住了。",Q("古早就傳來，我哪知。"),N1("問他為什麼一定要單數，官宗德這樣回答。"+by));c.ok()}
       else c.tell("接頭那裡，撐開了。","其他地方都編得好好的。只有橘色這兩根，中間沒有篾條穿過，夾得比較鬆，筍和石頭往外擠，就從這裡張開。","官宗德說，二十三、二十五都可以，就是不能二十二。",btn("拆掉，重編",()=>reset(N),"btn line"),N1(by+"撐開的樣子畫得比較明顯。"))})(t0);
