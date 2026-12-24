@@ -16,17 +16,18 @@ function ride(x,op=1,z=1){
 const AMB={river:{Lcreek:1},flood:{Lriver:1.15},bridge:{Lbridge:.9,Lriver:.35},trail:{Ltrail:1},train:{Ltrail:.5},cabin:{Ltrain:1},road:{Ltrail:.8},debris:{Lbridge:.4}};
 const FEET={river:["soil",1],bridge:["board",1],trail:["leaf",1.1],train:["deck",1]};
 function amb(n){const a=AMB[n]||{};["Lcreek","Lriver","Lbridge","Ltrail","Ltrain"].forEach(k=>Sound.loop(k,a[k]||0,.6))}
-const ROUTES={old:"民國六十年代，去嘉義市",quake:"民國八十八年，站在橋上",now:"有了路以後"},walked=new Set(load("fengshan-walked",[]));
+/* 三段照年代走，走完一段才開下一段；三段都走完才收進記憶盒，之後隨意選 */
+const ROUTES={old:"民國六十年代，去嘉義市",now:"有了路以後",quake:"民國八十八年，站在橋上"},walked=new Set(load("fengshan-walked",[])),nextUp=()=>Object.keys(ROUTES).find(k=>!walked.has(k)),free=()=>!!got.walk||!nextUp();
 const toBox=["打開記憶盒",()=>location.hash="box"],toDesk=["放回去",()=>location.hash="desk"];
-function ask(h,p,bs,more){panel.replaceChildren(el("h2","",h),el("p","",p));const d=el("div","btns");bs.forEach(([t,f],i)=>d.append(btn(t,f,"btn"+(i?" line":""))));panel.append(d);if(more){const e=el("div","ends");more.forEach(([t,f])=>e.append(btn(t,f,"")));panel.append(e)}panel.classList.add("on");hold.hidden=true;held=false;hold.classList.remove("tip");d.firstChild.focus({preventScroll:true})}
+function ask(h,p,bs,more){panel.replaceChildren(el("h2","",h),el("p","",p));const d=el("div","btns");const lead=Math.max(0,bs.findIndex(b=>b[2]==="lead"));bs.forEach(([t,f,o],i)=>{const b=btn(t,f,"btn"+(i===lead?"":" line"));b.disabled=o==="off";d.append(b)});panel.append(d);if(more){const e=el("div","ends");more.forEach(([t,f])=>e.append(btn(t,f,"")));panel.append(e)}panel.classList.add("on");hold.hidden=true;held=false;hold.classList.remove("tip");d.children[lead].focus({preventScroll:true})}
 const shut=()=>{panel.classList.remove("on");hold.hidden=false};
 function say(x){if(wt.dataset.t===x)return;wt.dataset.t=x;wt.style.opacity=0;setTimeout(()=>{if(wt.dataset.t===x){wt.textContent=x;wt.style.opacity=1}},calm?0:260)}
 function menu(){
   cancelAnimationFrame(wraf);w=null;$("#wnav").hidden=true;$("#mid").textContent="許銘顯說的路";$("#clock").hidden=true;say("");A.src=src("river");A.style.cssText="";B.style.opacity=0;ride(0,0);Sound.hush();$("#scene").style.transform="";
-  ask("走出豐山","許銘顯手邊沒有照片。他說起小時候的路，我們照著他的話，走一趟。",Object.keys(ROUTES).map(k=>[ROUTES[k]+(walked.has(k)?"（走過了）":""),()=>start(k)]));
+  ask("走出豐山","許銘顯手邊沒有照片。他說起小時候的路，我們照著他的話，走一趟。",Object.keys(ROUTES).map(k=>[ROUTES[k]+(walked.has(k)?"（走過了）":""),()=>start(k),free()||walked.has(k)?"":k===nextUp()?"lead":"off"]));
 }
 function start(k){
-  shut();ride(0,0);if(k==="old")loadCab();$("#wnav").hidden=!walked.size;$("#wskip").hidden=!walked.has(k);$("#wskip").textContent=WALKS[k].still||WALKS[k].scenes.length<2?"跳到結尾":"跳到下一段";w={k,d:WALKS[k],i:0,s:0,sw:0,last:performance.now(),step:0,tr:0};$("#mid").textContent=w.d.name;
+  shut();ride(0,0);if(k==="old")loadCab();$("#wnav").hidden=!free();$("#wskip").textContent=WALKS[k].still||WALKS[k].scenes.length<2?"跳到結尾":"跳到下一段";w={k,d:WALKS[k],i:0,s:0,sw:0,last:performance.now(),step:0,tr:0};$("#mid").textContent=w.d.name;
   if(w.d.still){hold.hidden=true;A.style.cssText="";A.src=src(w.d.img[0]);B.src=src(w.d.img[1]);B.style.opacity=0;w.t=0;say("");amb("bridge")}
   else{$("#clock").hidden=k!=="old";scene()}
   cancelAnimationFrame(wraf);wraf=requestAnimationFrame(tick);
@@ -66,9 +67,12 @@ function quake(dt){
 function finish(){
   const k=w.k,d=w.d;w=null;cancelAnimationFrame(wraf);Sound.hush(.8);say("");$("#scene").style.transform="";
   walked.add(k);save("fengshan-walked",[...walked]);$("#wnav").hidden=true;
-  /* 走完可以接到另外兩段，沒走過的排前面 */
-  const n=Object.keys(ROUTES).filter(q=>q!==k).sort((x,y)=>walked.has(x)-walked.has(y)).map(q=>[ROUTES[q]+(walked.has(q)?"（走過了）":""),()=>start(q)]);
-  ask(d.end[0],d.end[1],n,[["再走一次",()=>start(k)],toBox,toDesk]);$("#clock").hidden=true;earn("walk");
+  const go=nextUp(),was=got.walk;if(!go)earn("walk");
+  const other=Object.keys(ROUTES).filter(q=>q!==k).map(q=>[ROUTES[q],()=>start(q)]),again=["再走一次",()=>start(k)];
+  if(!free())ask(d.end[0],d.end[1],[["接著走："+ROUTES[go],()=>start(go)]],[again,toDesk]);
+  else if(!was)ask(d.end[0],d.end[1],[toBox,toDesk],[["再選一段走",menu]]);
+  else ask(d.end[0],d.end[1],other,[again,toBox,toDesk]);
+  $("#clock").hidden=true;
 }
 function skip(){if(!w||w.tr||panel.classList.contains("on"))return;up();if(w.d.still||!w.d.scenes[w.i+1]){finish();return}say("");cross()}
 $("#wskip").onclick=skip;$("#wmenu").onclick=()=>{$("#scene").style.transform="";menu()};

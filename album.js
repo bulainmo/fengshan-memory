@@ -21,10 +21,8 @@ const turned=()=>Math.ceil(page/2);
 function place(){
   const t=turned(),m=small.matches,x=m?(page%2?pw/2:-pw/2):t===0?-pw/2:t===LEAF?pw/2:0;stage.style.setProperty("--ox",x+"px");
   const l=m||t>0,r=m||t<LEAF;$("#bk").hidden=page===0||page>=FACES-1;$("#fw").hidden=false;
-  /* 頁角的位置：左頁左下、右頁右下 */
-  const L=m?-pw/2:t===LEAF?-pw/2:-pw,R=m?pw/2:t===0?pw/2:pw,end=page>=FACES-1;
-  $("#bk").style.transform=`translate(${L}px,${ph/2}px) translateY(-100%)`;$("#fw").style.transform=`translate(${R}px,${ph/2}px) translate(-100%,-100%)`;
-  $("#fw").classList.toggle("shut",end);$("#fw").setAttribute("aria-label",end?"闔上相簿，放回去":page===0?"翻開相簿":"往後翻一頁");stage.classList.toggle("closed",page===0||end);
+  const end=page>=FACES-1;
+  $("#fw").setAttribute("aria-label",end?"闔上相簿，放回去":page===0?"翻開相簿":"往後翻一頁");stage.classList.toggle("closed",page===0||end);
   status();
 }
 function lay(){
@@ -35,8 +33,7 @@ function lay(){
 function status(){
   const f=$("#pn"),s=clamp(seen.size,0,3);f.replaceChildren();
   if(page===0)f.append("點一下，翻開");else if(page>=FACES-1)f.append("再點一下，把相簿放回去",btn("打開記憶盒",()=>location.hash="box",""));
-  else if(got.album)f.append("點頁角或空白處翻頁");
-  else{f.append("看看照片的背面 ");for(let i=0;i<3;i++)f.append(el("i",i<s?"on":""))}
+  else{const how=small.matches?"左右滑，翻頁":"點左右的空白處翻頁";if(got.album)f.append(how);else{f.append("看看照片的背面 ");for(let i=0;i<3;i++)f.append(el("i",i<s?"on":""));f.append("　"+how)}}
 }
 function go(d){
   if(d>0&&page>=FACES-1){Sound.play("close");location.hash="desk";return}

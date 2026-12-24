@@ -97,7 +97,7 @@ function box(){
   $("#bh").textContent=!n?"盒子還是空的":!all?"還有記憶沒收進來":full?"盒子滿了":"還有格子是空的";
   $("#bp").textContent=!n?"回到屋簷下，把東西拿起來看看。":!all?"有的記憶拍了下來，有的說了出來，有的留在手上。":full?"謝謝你。記得把寫好的卡片分享給我們。":"拍下來的、說出來的、留在手上的，都在這裡了。剩下的，還沒有人留下來。";
   for(const k in CARDS){const d=CARDS[k],a=el("a","cell"+(got[k]?"":" no"));a.href="#"+k;
-    if(got[k]){const m=el("img");m.src=d.img;m.alt="";const t=el("div");t.append(el("h3","",d.t),el("p","",d.s),el("small","",d.who));a.append(m,t)}else a.append(el("h3","",d.t),el("p","","還在屋簷下"));c.append(a)}
+    if(got[k]){const m=el("img");m.src=d.img;m.alt="";const t=el("div");t.append(el("h3","",d.t),el("p","",d.s),el("small","",d.who));a.append(m,t)}else a.append(el("h3","",d.t),el("p","",k==="walk"&&walked.size?"還有 "+(3-walked.size)+" 段沒走完":"還在屋簷下"));c.append(a)}
   const b=el("div","cell"+(bro()?"":" no")),q=el("div");q.append(el("h3","","許家的大哥"),el("p","","民國 69 年前後，路還沒通，他就開始推動豐山的觀光。後來他整理豐山的歷史。我們沒有機會訪問他。"));b.append(q);if(bro())b.append(notes(memos.filter(m=>m.k==="bro")));b.append(btn("我認識他",()=>memo("許家的大哥","在你記憶裡，他是什麼樣的人？","bro")));c.append(b);
   const y=el("div","cell"+(mine().length?"":" no")),z=el("div");z.append(el("h3","","你的"),el("p","","你或你的家人，有什麼豐山的事，還沒有人記下來？"));y.append(z);if(mine().length)y.append(notes(mine()));y.append(btn("寫一張",()=>memo("寫下一段記憶",ASKS[mine().length%ASKS.length])));c.append(y);
 }
