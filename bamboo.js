@@ -77,27 +77,25 @@ const STEPS=[
 },
 /* 鹽 */c=>{
   c.head("撒粗鹽","一層筍、一層鹽。按住，在竹籃上來回撒。這是醃漬，不是調味。");
-  const v=vat(c.p),cv=el("canvas","salt"),bk=pic("k-salt","bucket");cv.width=cv.height=760;v.append(cv);c.p.append(bk);const g=cv.getContext("2d"),G=22,A=new Float32Array(G*G),M=[];let tool=1,down=false,last=[0,0],lt=0,once=false,cur="";
+  const v=vat(c.p),cv=el("canvas","salt"),bk=pic("k-salt","bucket");cv.width=cv.height=760;v.append(cv);c.p.append(bk);const g=cv.getContext("2d"),G=22,A=new Float32Array(G*G),M=[];let down=false,last=[0,0],once=false,cur="";
   for(let i=0;i<G*G;i++){const x=(i%G+.5)/G-.5,y=(Math.floor(i/G)+.5)/G-.5;M[i]=Math.hypot(x,y)<.47}const cnt=M.filter(Boolean).length;
-  const t1=btn("撒鹽",()=>pick(1),"seg on"),t2=btn("撥掉一點",()=>pick(0),"seg"),sg=el("div","segs");sg.append(t1,t2);
-  const pick=k=>{tool=k;t1.classList.toggle("on",!!k);t2.classList.toggle("on",!k);t1.setAttribute("aria-pressed",!!k);t2.setAttribute("aria-pressed",!k)};pick(1);
-  c.tools(sg,btn("重撒",()=>{A.fill(0);g.clearRect(0,0,760,760);cur="";c.tell()},"flat"));
+  c.tools(btn("重撒",()=>{A.fill(0);g.clearRect(0,0,760,760);cur="";c.tell()},"flat"));
   const grain=(x,y,r,n)=>{for(let i=0;i<n;i++){const q=Math.sqrt(Math.random())*r*(1+Math.random()*.35),w=Math.random()*7,z=2.5+Math.random()*6,X=x+Math.cos(w)*q,Y=y+Math.sin(w)*q;if(Math.hypot(X-380,Y-380)>366)continue;const l=226+Math.random()*29|0;g.fillStyle="rgba(120,104,84,.28)";g.fillRect(X+1.5,Y+1.8,z,z*.8);g.fillStyle=`rgb(${l},${l},${l-3})`;g.fillRect(X,Y,z,z*.85)}};
   function pour(){
-    const r=cv.getBoundingClientRect(),x=(last[0]-r.left)/r.width*760,y=(last[1]-r.top)/r.height*760,R=tool?78:70;if(Math.hypot(x-380,y-380)>420)return;
-    if(tool)grain(x,y,R,190);else{g.save();g.globalCompositeOperation="destination-out";const h=g.createRadialGradient(x,y,8,x,y,R);h.addColorStop(0,"rgba(0,0,0,.42)");h.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=h;g.beginPath();g.arc(x,y,R,0,7);g.fill();g.restore()}
-    for(let i=0;i<G*G;i++){if(!M[i])continue;const X=(i%G+.5)/G*760,Y=(Math.floor(i/G)+.5)/G*760,d=Math.hypot(X-x,Y-y);if(d<R*1.15)A[i]=clamp(A[i]+(tool?.075:-.13)*(1-d/(R*1.3)),0,4)}
+    const r=cv.getBoundingClientRect(),x=(last[0]-r.left)/r.width*760,y=(last[1]-r.top)/r.height*760,R=78;if(Math.hypot(x-380,y-380)>420)return;
+    grain(x,y,R,190);
+    for(let i=0;i<G*G;i++){if(!M[i])continue;const X=(i%G+.5)/G*760,Y=(Math.floor(i/G)+.5)/G*760,d=Math.hypot(X-x,Y-y);if(d<R*1.15)A[i]=clamp(A[i]+.075*(1-d/(R*1.3)),0,4)}
     judge();
   }
   function judge(){
-    let s=0,c0=0;for(let i=0;i<G*G;i++)if(M[i]){s+=A[i];if(A[i]>.3)c0++}const a=s/cnt,cov=c0/cnt,k=a>1.6?"much":a<.15?"few":cov<.9?"gap":a<.5?"thin":"good";if(k===cur)return;cur=k;
+    let s=0,c0=0;for(let i=0;i<G*G;i++)if(M[i]){s+=A[i];if(A[i]>.3)c0++}const a=s/cnt,cov=c0/cnt,k=a<.15?"few":cov<.9?"gap":a<.5?"thin":"good";if(k===cur)return;cur=k;
     if(k==="good"){c.tell("可以了，看起來像下過雪。",Q("我的東西就是鹹的。"),"他不放添加物，靠的是鹽。所以下鍋前，一定要先泡水。",N1("鹽多少才夠，是這個小遊戲設定的。他沒有告訴我們確切的份量。"));c.ok()}
-    else c.tell({few:"這一點不夠，再撒。",gap:"還有地方沒撒到。",thin:"都撒到了，再厚一點。",much:"太多了。改用「撥掉一點」，收一些回來。"}[k]);
+    else c.tell({few:"這一點不夠，再撒。",gap:"還有地方沒撒到。",thin:"都撒到了，再厚一點。"}[k]);
   }
-  c.p.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;e.preventDefault();down=true;last=[e.clientX,e.clientY];if(!tool)Sound.play("scoop");tip(e);tickit()});
-  const mv=e=>{if(!c.p.isConnected)return;tip(e);if(down){const d=Math.hypot(e.clientX-last[0],e.clientY-last[1]);last=[e.clientX,e.clientY];if(!tool&&d>14&&Date.now()-lt>380){lt=Date.now();Sound.play("scoop",.8)}}},up=()=>{down=false;Sound.loop("Lsalt",0,.08);bk.classList.remove("pour")};
-  const tip=e=>{const r=c.p.getBoundingClientRect();bk.classList.toggle("near",inside(e.clientX,e.clientY,v)&&!!tool&&e.pointerType!=="touch");bk.style.setProperty("--x",e.clientX-r.left+"px");bk.style.setProperty("--y",e.clientY-r.top+"px")};
-  let tm=0;function tickit(){clearInterval(tm);if(tool){Sound.loop("Lsalt",1,.05);bk.classList.add("pour")}pour();tm=setInterval(()=>{if(!down){clearInterval(tm);return}pour()},45)}
+  c.p.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;e.preventDefault();down=true;last=[e.clientX,e.clientY];tip(e);tickit()});
+  const mv=e=>{if(!c.p.isConnected)return;tip(e);if(down){last=[e.clientX,e.clientY];}},up=()=>{down=false;Sound.loop("Lsalt",0,.08);bk.classList.remove("pour")};
+  const tip=e=>{const r=c.p.getBoundingClientRect();bk.classList.toggle("near",inside(e.clientX,e.clientY,v)&&e.pointerType!=="touch");bk.style.setProperty("--x",e.clientX-r.left+"px");bk.style.setProperty("--y",e.clientY-r.top+"px")};
+  let tm=0;function tickit(){clearInterval(tm);Sound.loop("Lsalt",1,.05);bk.classList.add("pour");pour();tm=setInterval(()=>{if(!down){clearInterval(tm);return}pour()},45)}
   addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);stepEnd=()=>{clearInterval(tm);removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up)};
 },
 /* 壓 */c=>{
